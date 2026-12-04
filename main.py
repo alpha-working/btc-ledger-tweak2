@@ -65,6 +65,12 @@ NO_ENTRY_FROM = 280
 FALLBACK_STEP = 240
 HOLD = {"action": "hold"}
 
+
+def trailing_width(peak_gain):
+    """Trail width under the peak close: starts at TRAIL_BASE, tightens by
+    TRAIL_SLOPE per point of peak gain, and never narrows past TRAIL_FLOOR."""
+    return max(TRAIL_FLOOR, TRAIL_BASE - TRAIL_SLOPE * peak_gain)
+
 closes = {}
 latest_close = {}
 btc = START_PBTC
@@ -215,7 +221,7 @@ def decide(line):
         if m is not None and m > EXHAUST_ARM:
             was_positive = True
         peak_gain = peak_close / entry_px - 1 if entry_px else 0.0
-        trail = max(TRAIL_FLOOR, TRAIL_BASE - TRAIL_SLOPE * peak_gain)
+        trail = trailing_width(peak_gain)
         leave = False
         if px < peak_close * (1.0 - trail):
             leave = True
